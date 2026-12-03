@@ -59,3 +59,5 @@ def test_alembic_migration_matches_models(tmp_path):
     assert {"users", "properties", "localities", "property_documents", "property_images", "amenities",
             "property_amenities", "favorites", "user_preferences", "recommendation_history",
             "model_metadata"} <= tables
+    columns = {column["name"] for column in inspect(create_engine(url)).get_columns("property_images")}
+    assert "image_data" in columns

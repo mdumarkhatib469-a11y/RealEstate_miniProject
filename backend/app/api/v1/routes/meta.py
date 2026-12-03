@@ -3,6 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.core.config import get_settings
 from app.models import Amenity, Locality
 from app.models import enums as E
 from app.schemas.property import LocalityOut
@@ -35,4 +36,8 @@ def enums(db: Session = Depends(get_db)):
         "document_guidance": {k.value: v for k, v in DOCUMENT_GUIDANCE.items()},
         "area_unit_sqft_factor": {k.value: str(v) for k, v in SQFT_PER_UNIT.items()},
         "amenities": amenities,
+        "upload_limits": {
+            "max_upload_mb": get_settings().max_upload_mb,
+            "max_images_per_property": get_settings().max_images_per_property,
+        },
     }

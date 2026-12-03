@@ -3,12 +3,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from sqlalchemy.orm import Session
+from sqlalchemy import func, select, update as sql_update
 
 from app.api.deps import get_current_user_optional, require_seller, require_user
 from app.core.config import get_settings
 from app.core.errors import AppError, forbidden
 from app.db.session import get_db
-from app.models import PropertyImage, User
+from app.models import Property, PropertyImage, User
+from app.models.enums import ListingStatus
+from app.db.base import utcnow
 from app.schemas.property import (DocumentsUpdate, ImageOut, PropertyCreate, PropertyDetail, PropertyListResponse,
                                   PropertyUpdate)
 from app.services import property_service as ps
@@ -73,10 +76,21 @@ async def upload_image(property_id: uuid.UUID, file: UploadFile = File(...), db:
     prop = ps.get_visible_property(db, property_id, user)
     if not ps.can_modify(prop, user):
         raise forbidden("You can only add photos to your own listings")
-    if len(prop.images) >= get_settings().max_images_per_property:
+    if prop.listing_status == ListingStatus.archived:
+        raise AppError(409, "conflict", "Archived listings cannot be edited")
+    path, ctype, data = await storage.prepare_property_image(prop.id, file)
+    # Serialize per-listing writers, then recount to enforce the cap under concurrency.
+    locked = db.execute(sql_update(Property).where(
+        Property.id == prop.id, Property.listing_status != ListingStatus.archived
+    ).values(updated_at=utcnow()))
+    if not locked.rowcount:
+        raise AppError(409, "conflict", "Archived listings cannot be edited")
+    count = db.scalar(select(func.count()).select_from(PropertyImage).where(PropertyImage.property_id == prop.id))
+    if count >= get_settings().max_images_per_property:
         raise AppError(409, "conflict", f"A listing can have at most {get_settings().max_images_per_property} images")
-    path, ctype = await storage.save_property_image(prop.id, file)
-    img = PropertyImage(property_id=prop.id, storage_path=path, content_type=ctype, ordering=len(prop.images))
+    last = db.scalar(select(func.max(PropertyImage.ordering)).where(PropertyImage.property_id == prop.id))
+    img = PropertyImage(property_id=prop.id, storage_path=path, content_type=ctype,
+                        image_data=data, ordering=0 if last is None else last + 1)
     db.add(img)
     db.commit()
     return ImageOut(id=img.id, url=ps.media_url(path), ordering=img.ordering)
@@ -88,11 +102,17 @@ def delete_image(property_id: uuid.UUID, image_id: int, db: Session = Depends(ge
     prop = ps.get_visible_property(db, property_id, user)
     if not ps.can_modify(prop, user):
         raise forbidden("You can only remove photos from your own listings")
+    locked = db.execute(sql_update(Property).where(
+        Property.id == prop.id, Property.listing_status != ListingStatus.archived
+    ).values(updated_at=utcnow()))
+    if not locked.rowcount:
+        raise AppError(409, "conflict", "Archived listings cannot be edited")
     img = next((i for i in prop.images if i.id == image_id), None)
     if img is None:
         from app.core.errors import not_found
         raise not_found("Image")
-    storage.delete_file(img.storage_path)
+    path = img.storage_path
     db.delete(img)
     db.commit()
+    storage.delete_file(path)
     return Response(status_code=204)

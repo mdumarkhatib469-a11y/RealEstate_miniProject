@@ -13,6 +13,8 @@ import { MapView } from "@/components/property/MapView";
 import { PropertyCard } from "@/components/property/PropertyCard";
 import { PropertyVisual } from "@/components/property/PropertyVisual";
 import { PriceCard } from "@/components/price/PriceCard";
+import { PhotoManager } from "@/components/seller/PhotoManager";
+import { demoImages } from "@/lib/demo-images";
 
 const DOC_TONE: Record<string, "green" | "amber" | "red" | "slate" | "blue"> = {
   verified: "green",
@@ -141,6 +143,8 @@ export default function PropertyDetailPage() {
     );
 
   const farmland = p.property_type === "agricultural_land";
+  const photos = p.images.length ? p.images : demoImages(p.property_type, p.id).map((url, index) => ({ id: `demo-${index}`, url }));
+  const selectedPhoto = Math.min(img, photos.length - 1);
   const toggleFav = async () => {
     if (fav) await api.removeFavorite(p.id);
     else await api.addFavorite(p.id);
@@ -202,19 +206,20 @@ export default function PropertyDetailPage() {
         <div className="min-w-0 space-y-12">
           <section aria-label="Photos">
             <div className={cx("overflow-hidden rounded-2xl border border-slate-200/70", p.images.length ? "aspect-[16/9]" : "aspect-[21/9]")}>
-              <PropertyVisual type={p.property_type} image={p.images[img]?.url} />
+              <PropertyVisual type={p.property_type} image={photos[selectedPhoto]?.url} propertyId={p.id} />
             </div>
-            {p.images.length > 1 && (
+            {photos.length > 1 && (
               <div className="mt-2 flex gap-2 overflow-x-auto">
-                {p.images.map((im, i) => (
-                  <button key={im.id} onClick={() => setImg(i)} className={cx("h-16 w-24 shrink-0 overflow-hidden rounded-md border-2", i === img ? "border-brand-600" : "border-transparent")} aria-label={`Photo ${i + 1}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={mediaUrl(im.url) ?? ""} alt="" className="h-full w-full object-cover" />
+                {photos.map((im, i) => (
+                  <button key={im.id} onClick={() => setImg(i)} className={cx("h-16 w-24 shrink-0 overflow-hidden rounded-md border-2", i === selectedPhoto ? "border-brand-600" : "border-transparent")} aria-label={`Photo ${i + 1}`} aria-pressed={i === selectedPhoto}>
+                    <PropertyVisual type={p.property_type} image={im.url} propertyId={p.id} />
                   </button>
                 ))}
               </div>
             )}
           </section>
+
+          {(p.is_owner || user?.role === "admin") && <PhotoManager p={p} onChange={load} />}
 
           <section>
             <SectionTitle title="About this property" />

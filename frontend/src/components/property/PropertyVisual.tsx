@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import { mediaUrl } from "@/lib/api";
+import { demoImages, isDemoImage } from "@/lib/demo-images";
 import type { PropertyType } from "@/lib/types";
 import { cx } from "@/components/ui";
 
@@ -26,13 +30,26 @@ export function CategoryIcon({ type, className = "h-14 w-14" }: { type: Property
   }
 }
 
-/** Real photo if the seller uploaded one, otherwise a neutral illustration (never a fake photo). */
-export function PropertyVisual({ type, image, className }: { type: PropertyType; image?: string | null; className?: string }) {
+/** Bundled stock photos are always labelled: they do not depict the listed property. */
+export function PropertyVisual({ type, image, propertyId, className }: { type: PropertyType; image?: string | null; propertyId?: string; className?: string }) {
   const src = mediaUrl(image ?? null);
-  if (src) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="Property photo uploaded by the seller" className={cx("h-full w-full object-cover", className)} />;
-  }
+  return <VisualImage key={`${type}:${src}:${propertyId}`} type={type} src={src} propertyId={propertyId} className={className} />;
+}
+
+function VisualImage({ type, src, propertyId, className }: { type: PropertyType; src: string | null; propertyId?: string; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  const [demoFailed, setDemoFailed] = useState(false);
+  const illustrative = !src || failed || isDemoImage(src);
+  const chosen = src && !failed ? src : demoImages(type, propertyId)[0];
+  if (!illustrative || !demoFailed) return (
+    <div className={cx("relative h-full w-full", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={chosen ?? ""} alt={illustrative ? `Illustrative ${type.replace(/_/g, " ")} stock photo; not this listing` : "Listing photo"}
+        loading="lazy" decoding="async" className="h-full w-full object-cover"
+        onError={() => illustrative ? setDemoFailed(true) : setFailed(true)} />
+      {illustrative && <span className="absolute bottom-2 left-2 right-2 w-fit rounded bg-slate-900/85 px-2 py-1 text-[10px] font-medium text-white">Illustrative photo · not this property</span>}
+    </div>
+  );
   return (
     <div className={cx("flex h-full w-full flex-col items-center justify-center bg-gradient-to-br", TINT[type], className)}>
       <CategoryIcon type={type} className="h-12 w-12 opacity-80" />

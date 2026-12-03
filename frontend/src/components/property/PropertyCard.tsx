@@ -27,16 +27,12 @@ export function PropertyCard({ p, extra }: { p: PropertySummary; extra?: React.R
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/70 bg-white shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
       <Link href={`/properties/${p.id}`} className="relative block aspect-[16/9] overflow-hidden">
-        <PropertyVisual type={p.property_type} image={p.cover_image_url} />
+        <PropertyVisual type={p.property_type} image={p.cover_image_url} propertyId={p.id} />
         <div className="absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-1">
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium text-ink-800 shadow-sm">{label(meta, "PropertyType", p.property_type)}</span>
+          {(p.is_synthetic || p.source_url) && <span className="[&>span]:bg-white/95 [&>span]:shadow-sm"><OriginBadge p={p} /></span>}
           {p.listing_status !== "approved" && <Badge tone="amber" className="bg-white/95">{label(meta, "ListingStatus", p.listing_status)}</Badge>}
         </div>
-        {(p.is_synthetic || p.source_url) && (
-          <div className="absolute bottom-3 left-3 [&>span]:bg-white/95 [&>span]:shadow-sm">
-            <OriginBadge p={p} />
-          </div>
-        )}
       </Link>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-lg font-semibold text-ink-900">{formatINRShort(p.asking_price_inr)}</p>

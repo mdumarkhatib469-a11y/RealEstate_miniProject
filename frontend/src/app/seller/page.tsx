@@ -56,6 +56,7 @@ function MyListings() {
                     <td className="p-3 text-right">
                       <div className="flex justify-end gap-2">
                         <LinkButton href={`/seller/${p.id}/edit`} variant="secondary" className="px-3 py-1.5">Edit</LinkButton>
+                        <LinkButton href={`/seller/${p.id}/edit#photos`} variant="secondary" className="px-3 py-1.5">Photos</LinkButton>
                         <Button variant="ghost" size="sm" onClick={() => archive(p.id)}>Archive</Button>
                       </div>
                     </td>

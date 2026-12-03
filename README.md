@@ -21,6 +21,24 @@ College mini-project · Hubballi–Dharwad, Karnataka
 
 ## Current status
 
+### Property photos
+
+Listings without uploads display a labelled three-photo demo gallery selected
+consistently from 29 locally bundled stock photos, grouped by property type.
+Cards and detail pages use the same cover photo. No third-party image request
+is needed when browsing. Sources and license information are in
+`frontend/public/demo-properties/sources.json`.
+
+Owners can upload/remove photos after creating a listing through **My listings →
+Photos**. Admins can manage any listing through **Admin → Manage photos**,
+including imported listings. Uploading genuine photos automatically replaces
+the demo gallery. Demo photos do not count toward the upload limit.
+
+New uploads are stored in the database, with bounded decoding, dimension limits,
+and EXIF/GPS metadata removal. Run `alembic upgrade head` before starting the new
+API. A persistent PostgreSQL database is required for upload durability on
+ephemeral hosting; see `docs/PHOTO_UPDATE.md` for rollout and validation details.
+
 | Milestone | State |
 |---|---|
 | M1 Backend foundation, database, demo data, listing APIs | **Done** (see `docs/milestones/M1-backend-foundation.md`) |

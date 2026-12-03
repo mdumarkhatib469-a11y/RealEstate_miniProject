@@ -55,7 +55,11 @@ export function setToken(token: string | null) {
 }
 
 export function mediaUrl(path: string | null): string | null {
-  return path ? `${API_BASE}${path}` : null;
+  if (!path) return null;
+  // Bundled demo assets belong to the frontend; uploaded media belongs to the API.
+  if (path.startsWith("/demo-properties/")) return path;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 type Query = Record<string, string | number | boolean | string[] | undefined | null>;

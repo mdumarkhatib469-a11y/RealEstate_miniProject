@@ -19,9 +19,16 @@ function EditInner() {
   const [formKey, setFormKey] = useState(0);
 
   const load = useCallback(() => {
+    setError(null);
     api.getProperty(id).then(setP).catch((e: ApiError) => setError(e.message));
   }, [id]);
   useEffect(load, [load]);
+  useEffect(() => {
+    if (window.location.hash === "#photos") {
+      const frame = requestAnimationFrame(() => document.getElementById("photos")?.scrollIntoView({ block: "start" }));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [p?.id]);
 
   if (error) return <div className="mx-auto max-w-3xl px-4 py-10 md:py-14"><ErrorState message={error} onRetry={load} /></div>;
   if (!p) return <div className="mx-auto max-w-3xl px-4 py-10 md:py-14"><Skeleton className="h-96 w-full" /></div>;

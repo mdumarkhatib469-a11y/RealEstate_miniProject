@@ -127,6 +127,7 @@ export interface TokenResponse {
 }
 
 export interface Meta {
+  upload_limits?: { max_upload_mb: number; max_images_per_property: number };
   enums: Record<string, Record<string, string>>;
   document_display_status: Record<string, string>;
   document_guidance: Record<string, string>;

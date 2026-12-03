@@ -6,7 +6,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import (JSON, Boolean, CheckConstraint, Date, DateTime, Enum, ForeignKey, Index, Integer,
-                        Numeric, String, Text, UniqueConstraint, Uuid)
+                        Numeric, String, Text, UniqueConstraint, Uuid, LargeBinary)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base, utcnow
@@ -135,6 +135,8 @@ class PropertyImage(Base):
     property_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("properties.id", ondelete="CASCADE"), index=True)
     storage_path: Mapped[str] = mapped_column(String(300))
     content_type: Mapped[str] = mapped_column(String(40))
+    # Listing queries do not need the binary payload.
+    image_data: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
     ordering: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 

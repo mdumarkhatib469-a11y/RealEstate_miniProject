@@ -2,11 +2,9 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
+from app.api.media import router as media_router
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
@@ -37,10 +35,7 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(api_router)
-    # Listing photos only. Document files are never served from here.
-    images_dir = Path(s.storage_dir) / "properties"
-    images_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/media/properties", StaticFiles(directory=images_dir), name="media")
+    app.include_router(media_router)
     return app
 
 

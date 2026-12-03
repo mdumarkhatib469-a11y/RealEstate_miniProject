@@ -21,7 +21,7 @@ A concise reference of the technologies, libraries, and versions used in **PropW
 - **Databases:**
   - **PostgreSQL 16** (`postgres:16-alpine` via Docker Compose locally; managed Postgres 16 on Render) using `psycopg[binary]` `3.3.6` ([`docker-compose.yml`](docker-compose.yml), [`render.yaml`](render.yaml))
   - **SQLite** zero-install fallback (`backend/propwise.db`) for local development and fast testing ([`backend/app/core/config.py`](backend/app/core/config.py))
-- **File Storage:** Local filesystem (`backend/storage/properties`) mounted as static media in FastAPI ([`backend/app/main.py`](backend/app/main.py))
+- **Photo Storage:** New uploads are normalized with Pillow and saved in `property_images.image_data` in the database (migration `0003`). `/media/properties/...` serves registered image records with a fallback for existing files under `backend/storage/properties`. Durable uploads require a persistent database. Illustrative demo photos are bundled in `frontend/public/demo-properties`.
 
 ## AI & Machine Learning
 

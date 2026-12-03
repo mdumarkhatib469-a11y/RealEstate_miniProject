@@ -98,7 +98,8 @@ function Admin() {
                       <td className="p-3"><span className={p.documentation_completeness < 0.45 ? "text-red-700" : ""}>{p.documents_provided}/{p.documents_applicable} ({percent(p.documentation_completeness)})</span></td>
                       <td className="p-3 text-slate-500">{formatDate(p.created_at)}</td>
                       <td className="p-3">
-                        <div className="flex justify-end gap-1.5">
+                        <div className="flex flex-wrap justify-end gap-1.5">
+                          <Link href={`/seller/${p.id}/edit#photos`} className="rounded border border-slate-300 px-3 py-1.5 font-medium text-brand-800 hover:bg-brand-50">Manage photos</Link>
                           {tab !== "approved" && <Button size="sm" onClick={() => act(p.id, "approve")} loading={busy === p.id + "approve"}>Approve</Button>}
                           {tab !== "rejected" && <Button size="sm" variant="danger" onClick={() => act(p.id, "reject")} loading={busy === p.id + "reject"}>Reject</Button>}
                           {tab !== "flagged" && <Button size="sm" variant="secondary" onClick={() => act(p.id, "flag")} loading={busy === p.id + "flag"}>Flag</Button>}
